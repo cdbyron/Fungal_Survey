@@ -18,11 +18,6 @@ When you click the **Render** button a document will be generated that includes 
 
 You can add options to executable code like this
 
-```{r}
-#| echo: false
-2 * 2
-```
-
 The `echo: false` option disables the printing of code (only output is displayed).
 
 This notebook describes how I assembled a database of possible fungal species to expect at the Mercer Crawford County field site.
@@ -30,11 +25,13 @@ This notebook describes how I assembled a database of possible fungal species to
 First one needs to join all datasheets into one dataframe I call "df". Each sheet is a separate county in Middle Georgia downloaded from the Georgia Biodiversity Portal (<https://georgiabiodiversity.org/portal/>)
 
 FIrst load your libraries
+
 ```{r, echo = FALSE}
 library(tidyverse)
 ```
 
 Next, import the downloaded data sheets showing fungal organisms that are known in each county. Note that each county name is added upon data import.
+
 ```{r, message =FALSE, error=FALSE}
 df_Bibb <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/75 Reported Lichens for Bibb County (13021).csv") %>% 
   mutate(County = "Bibb")
@@ -65,6 +62,7 @@ df_Upson <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Sy
 ```
 
 Now take all your counties and bind them into one data object with the exact same column headers.
+
 ```{r, message =FALSE, error=FALSE}
 df <- df_Bibb %>% 
   rbind(df_Crawford, df_Houston, df_Jones, df_Macon, 
@@ -76,6 +74,7 @@ df <- df_Bibb %>%
 View this object now as "df". It is hundreds, or maybe thousands of rows long. This is because many taxa are listed in more than one county.
 
 This first dataset represents all taxa that have a unique name. Note that since we are only counting each taxon once, it doesn't matter what county the listing is from. This list is to represent all of the surrounding counties.
+
 ```{r, message =FALSE, error=FALSE}
 df_unique <- df %>% 
   distinct(Scientific.Name, .keep_all = TRUE) %>% 
@@ -83,12 +82,14 @@ df_unique <- df %>%
 ```
 
 This next set represents the list for Crawford County.
+
 ```{r, message =FALSE, error=FALSE}
 list_Crawford <- df %>% 
   filter(County == "Crawford")
 ```
 
 Here is a list of just the mushrooms from Ascomycota and Basidiomycota in Crawford County at the ....
+
 ```{r, message =FALSE, error=FALSE}
 mush_list <- list_Crawford %>% 
   filter(Taxonomic.Family == "Tremellaceae")
@@ -103,4 +104,3 @@ list_mid_GA <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged
   separate(scientific_name, into = c("Genus", "Species"), sep = " ", 
            extra = "merge", remove = FALSE) 
 ```
-

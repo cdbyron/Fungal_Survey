@@ -1,0 +1,106 @@
+---
+title: "Fungal_Survey"
+format: html
+editor: visual
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+2 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+This notebook describes how I assembled a database of possible fungal species to expect at the Mercer Crawford County field site.
+
+First one needs to join all datasheets into one dataframe I call "df". Each sheet is a separate county in Middle Georgia downloaded from the Georgia Biodiversity Portal (<https://georgiabiodiversity.org/portal/>)
+
+FIrst load your libraries
+```{r, echo = FALSE}
+library(tidyverse)
+```
+
+Next, import the downloaded data sheets showing fungal organisms that are known in each county. Note that each county name is added upon data import.
+```{r, message =FALSE, error=FALSE}
+df_Bibb <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/75 Reported Lichens for Bibb County (13021).csv") %>% 
+  mutate(County = "Bibb")
+
+df_Macon <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/102 Reported Lichens for Macon County (13193).csv") %>% 
+  mutate(County = "Macon")
+
+df_Houston <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/105 Reported Lichens for Houston County (13153).csv") %>% 
+  mutate(County = "Houston")
+
+df_Monroe <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/108 Reported Lichens for Monroe County (13207).csv") %>% 
+  mutate(County = "Monroe")
+
+df_Jones <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/110 Reported Lichens for Jones County (13169).csv") %>% 
+  mutate(County = "Jones")
+
+df_Twiggs <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/120 Reported Lichens for Twiggs County (13289).csv") %>% 
+  mutate(County = "Twiggs")
+
+df_Crawford <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/127 Reported Lichens for Crawford County (13079).csv") %>% 
+  mutate(County = "Crawford")
+
+df_Taylor <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/132 Reported Lichens for Taylor County (13269).csv") %>% 
+  mutate(County = "Taylor")
+
+df_Upson <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/data_corpus/132 Reported Lichens for Upson County (13293).csv") %>% 
+  mutate(County = "Upson")
+```
+
+Now take all your counties and bind them into one data object with the exact same column headers.
+```{r, message =FALSE, error=FALSE}
+df <- df_Bibb %>% 
+  rbind(df_Crawford, df_Houston, df_Jones, df_Macon, 
+        df_Monroe, df_Taylor, df_Twiggs, df_Upson) %>% 
+  separate(Scientific.Name, into = c("Genus", "Species"), sep = " ", 
+           extra = "merge", remove = FALSE)
+```
+
+View this object now as "df". It is hundreds, or maybe thousands of rows long. This is because many taxa are listed in more than one county.
+
+This first dataset represents all taxa that have a unique name. Note that since we are only counting each taxon once, it doesn't matter what county the listing is from. This list is to represent all of the surrounding counties.
+```{r, message =FALSE, error=FALSE}
+df_unique <- df %>% 
+  distinct(Scientific.Name, .keep_all = TRUE) %>% 
+  select(-County)
+```
+
+This next set represents the list for Crawford County.
+```{r, message =FALSE, error=FALSE}
+list_Crawford <- df %>% 
+  filter(County == "Crawford")
+```
+
+Here is a list of just the mushrooms from Ascomycota and Basidiomycota in Crawford County at the ....
+```{r, message =FALSE, error=FALSE}
+mush_list <- list_Crawford %>% 
+  filter(Taxonomic.Family == "Tremellaceae")
+
+```
+
+```{r}
+list_mid_GA <- read.csv("~/Library/CloudStorage/OneDrive-MercerUniversity/Merged Synced Documents/R_Files/Fungal_Survey/observations-758829.csv") %>% 
+  distinct(common_name, .keep_all = TRUE) %>% 
+  select(common_name, scientific_name, 
+         taxon_id, taxon_order_name, taxon_family_name) %>% 
+  separate(scientific_name, into = c("Genus", "Species"), sep = " ", 
+           extra = "merge", remove = FALSE) 
+```
+

@@ -4,9 +4,9 @@ format: html
 editor: visual
 ---
 
-## Quarto
+# Fungal Diversity of Middle Georgia
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+### This report details summarizing methods useful for other types of biodiversity analyses.
 
 ## Running Code
 
